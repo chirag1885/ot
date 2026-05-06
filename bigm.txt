@@ -1,0 +1,54 @@
+clc %big m
+clear all
+M = 1e5
+A = [3,4,1,0,0;1,3,0,-1,1]
+B = [6;2]
+C = [1,5,0,0,-M]
+index = [3,5]
+m = length(B)
+n = length(C)
+BS = []
+CB = []
+for i = 1:m
+	CB(i) = C(index(i))
+	BS = [BS A(:,index(i))]
+end
+Y = inv(BS)*A
+XB = inv(BS)*B
+Z = CB*Y-C
+while min(Z) < 0
+	[min1, EV] = min(Z)
+	ratio = []
+	for i = 1:m
+		if Y(i, EV) > 0
+			ratio(i) = XB(i) / Y(i, EV)
+		else
+			ratio(i) = 10^8
+		end
+	end
+	test = min(ratio)
+	if test == 10^8
+		fprintf('unbounded')
+		return
+	else
+		[min1, LV] = min(ratio)
+		index(LV) = EV
+	end
+	BS = []
+	CB = []
+	for i = 1:m
+		CB(i) = C(index(i))
+		BS = [BS A(:,index(i))]
+	end
+	Y = inv(BS)*A
+	XB = inv(BS)*B
+	Z = CB*Y-C
+end
+X = zeros(1,n);
+for i = 1:m
+    X(index(i)) = XB(i);
+end
+fprintf('Optimal Solution:\n')
+disp(X)
+fprintf('Optimal Value:\n')
+disp(C*X')
